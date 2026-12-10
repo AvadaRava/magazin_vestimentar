@@ -1,0 +1,23 @@
+{% extends "baza.html" %}
+{% block title %}Ambalaje{% endblock %}
+
+{% block content %}
+<h1>Ambalaje</h1>
+{% if request.user.is_authenticated %}
+<p>Salut, {{ request.user.username }}!</p>
+{% endif %}
+<ul>
+    {% for mesaj in mesaje %}
+    <li>{{ mesaj }}</li>
+    {% endfor %}
+</ul>
+
+{% if ambalaje %}
+<table>
+    <tr><th>Nume</th><th>Culoare</th><th>Nivel rezistență</th></tr>
+    {% for ambalaj in ambalaje %}
+    <tr><td>{{ ambalaj.nume }}</td><td>{{ ambalaj.culoare }}</td><td>{{ ambalaj.nivel_rezistenta }}</td></tr>
+    {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

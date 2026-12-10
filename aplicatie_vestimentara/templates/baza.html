@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ro">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Magazin vestimentar{% endblock %}</title>
+        <link rel="stylesheet" type="text/css" href="{% static 'css/nav.css' %}">
+    </head>
+    <body>
+        <header>
+            <a class="logo" href='{% url "index" %}'>{{ firma.nume }}</a>
+            <nav>
+                <ul class="meniu">
+                    {% url "index" as acasa%}
+                    <li><a href="{{acasa}}">Acasă</a>
+                        <ul class="submeniu">
+                            <li><a href="{{acasa}}#despre-magazin">Despre magazin</a></li>
+                            <li><a href="{{acasa}}#colectii">Colecții</a></li>
+                            <li><a href="{{acasa}}#promotii">Promoții</a></li>
+                            <li><a href="{{acasa}}#program">Program</a></li>
+                        </ul>
+                    </li>
+                    <li><a href='{% url "produse" %}'>Produse</a>
+                        <ul class="submeniu">
+                            <li><a href='{% url "produse" %}'>Toate produsele</a></li>
+                            <li><a href='{% url "ghid_marimi" %}'>Ghid mărimi</a></li>
+                            <li><a href='{% url "noutati" %}'>Noutăți</a></li>
+                        </ul>
+                    </li>
+                    {% url "despre" as despre%}
+                    <li><a href="{{despre}}">Despre noi</a>
+                        <ul class="submeniu">
+                            <li><a href="{{despre}}#misiune">Misiunea noastră</a></li>
+                            <li><a href="{{despre}}#echipa">Echipa</a></li>
+                            <li><a href='{% url "istoric" %}'>Istoric</a></li>
+                        </ul>
+                    </li>
+                    <li><a href='{% url "contact" %}'>Contact</a></li>
+                    <li><a href='{% url "cos_virtual" %}'>Coș virtual</a></li>
+                    <li><a href='{% url "info" %}'>Server</a>
+                        <ul class="submeniu">
+                            <li><a href='{% url "info" %}'>Informații server</a></li>
+                            <li><a href='{% url "log" %}'>Log accesări</a></li>
+                            <li><a href='{% url "ambalaje" %}'>Ambalaje</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+        <footer>
+            <p><b>{{ firma.nume }}</b>, din {{ firma.an_infiintare }}</p>
+            <p>Adresa: {{ firma.adresa }} | Telefon: {{ firma.telefon }}</p>
+            <p>E-mail: {{ firma.email }} | Program: {{ firma.program }}</p>
+            <p>© {{ firma.an_infiintare }}-{{ an_curent }} {{ firma.nume }}. Toate drepturile rezervate.</p>
+            <p>IP-ul tău: {{ request.ip }}</p>
+        </footer>
+    </body>
+</html>

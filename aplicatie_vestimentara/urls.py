@@ -1,0 +1,19 @@
+from django.urls import path, re_path
+from . import views
+ 
+urlpatterns = [
+    path('', views.index, name="index"),
+    path('info', views.info, name="info"),
+    path('log', views.log, name="log"),
+    path('istoric', views.istoric, name="istoric"),
+    path('despre', views.despre, name="despre"),
+    re_path(r'^accesare(?P<id>[0-9]+)$', views.accesare, name="accesare"),
+    path('produse', views.produse, name="produse"),
+    path('contact', views.contact, name="contact"),
+    path('cos_virtual', views.cos_virtual, name="cos_virtual"),
+    path('ghid_marimi', views.ghid_marimi, name="ghid_marimi"),
+    path('noutati', views.noutati, name="noutati"),
+    path('ambalaje', views.ambalaje, name="ambalaje"),
+    path('exemplu_template', views.exemplu_template, name="exemplu_template"),
+    path('exemplu_template2', views.exemplu_template2, name="exemplu_template2"),
+]

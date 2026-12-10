@@ -1,0 +1,15 @@
+{% extends "baza.html" %}
+{% block title %}Accesarea {{ id }}{% endblock %}
+
+{% block content %}
+<h1>Accesarea {{ id }}</h1>
+{% if linii %}
+<ul>
+    {% for linie in linii %}
+    <li>{{ linie }}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>Nu există accesarea cu id-ul {{ id }}.</p>
+{% endif %}
+{% endblock %}

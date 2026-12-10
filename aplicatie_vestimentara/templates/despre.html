@@ -1,0 +1,22 @@
+{% extends "baza.html" %}
+{% load static %}
+{% block title %}Despre noi - {{ firma.nume }}{% endblock %}
+
+{% block content %}
+<h1>Despre noi</h1>
+
+<section id="misiune">
+    <h2>Misiunea noastră</h2>
+    <img class="imagine" src="{% static 'imagini/despre_noi.png' %}" alt="Despre noi">
+    <p>Suntem un magazin vestimentar care pune accent pe calitatea materialelor și pe
+    haine potrivite pentru fiecare zi. Alegem cu atenție fiecare produs, ca să fie
+    confortabil, rezistent și ușor de combinat.</p>
+</section>
+
+<section id="echipa">
+    <h2>Echipa</h2>
+    <p>Echipa noastră este formată din consultanți de vânzări care te ajută să alegi mărimea
+    și stilul potrivit, din angajații depozitului care pregătesc comenzile online și din
+    colegii de la suport, care răspund la întrebările clienților.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,165 @@
+body{
+    margin: 0;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    color: #2b2622;
+    background-color: #f6f1ea;
+}
+
+header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    background-color: #2f2a26;
+}
+
+.logo{
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+nav ul{
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+}
+
+.meniu{
+    display: flex;
+}
+
+.meniu li{
+    position: relative;
+}
+
+.meniu a{
+    display: block;
+    padding: 20px 16px;
+    color: white;
+    text-decoration: none;
+}
+
+.meniu li:hover > a{
+    background-color: #b5653b;
+}
+
+.submeniu{
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 200px;
+    background-color: #3d3631;
+    z-index: 1;
+}
+
+.meniu li:hover .submeniu{
+    display: block;
+}
+
+.submeniu a{
+    padding: 10px 16px;
+}
+
+main{
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 30px;
+    background-color: white;
+    border: 1px solid #ddd3c7;
+    border-radius: 8px;
+}
+
+h1{
+    margin-top: 0;
+}
+
+h2{
+    color: #b5653b;
+    border-bottom: 2px solid #f0dccd;
+}
+
+section{
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.imagine{
+    float: right;
+    width: 40%;
+    margin-left: 20px;
+    border-radius: 8px;
+}
+
+table{
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th, td{
+    border: 1px solid #ddd3c7;
+    padding: 8px;
+    text-align: left;
+}
+
+th{
+    background-color: #f0dccd;
+}
+
+.eroare{
+    color: red;
+    font-weight: bold;
+}
+
+footer{
+    padding: 20px;
+    text-align: center;
+    font-size: 14px;
+    color: #e8e0d8;
+    background-color: #2f2a26;
+}
+
+footer p{
+    margin: 5px 0;
+}
+
+@media screen and (max-width: 800px){
+    header{
+        flex-direction: column;
+        padding: 0;
+    }
+
+    .logo{
+        padding: 15px;
+    }
+
+    nav{
+        width: 100%;
+    }
+
+    .meniu{
+        flex-direction: column;
+    }
+
+    .submeniu{
+        position: static;
+    }
+
+    .submeniu a{
+        padding-left: 40px;
+    }
+
+    main{
+        margin: 15px;
+        padding: 20px;
+    }
+
+    .imagine{
+        float: none;
+        width: 100%;
+        margin-left: 0;
+    }
+}

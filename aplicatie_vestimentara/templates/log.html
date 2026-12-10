@@ -1,0 +1,53 @@
+{% extends "baza.html" %}
+{% block title %}Log{% endblock %}
+
+{% block content %}
+<h1>Log accesări</h1>
+
+{% if coloane %}
+<table>
+    <tr>
+        {% for coloana in coloane %}<th>{{ coloana }}</th>{% endfor %}
+    </tr>
+    {% for rand in randuri_tabel %}
+    <tr>
+        {% for valoare in rand %}<td>{{ valoare }}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<ul>
+    {% for linii in accesari_afisate %}
+    <li>{% for linie in linii %}{{ linie }}<br>{% endfor %}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+<p>Pagina cea mai accesată: {{ cele_mai_accesate }} ({{ maxim }} accesări)</p>
+<p>Pagina cea mai puțin accesată: {{ cele_mai_putin_accesate }} ({{ minim }} accesări)</p>
+
+{% if eroare %}
+<p class="eroare">{{ eroare }}</p>
+{% endif %}
+
+{% if sectiune_accesari == "nr" %}
+<section>
+    <h2>Număr accesări</h2>
+    <p>De la pornirea serverului au fost {{ nr_accesari }} accesări.</p>
+</section>
+{% elif sectiune_accesari == "detalii" %}
+<section>
+    <h2>Detalii accesări</h2>
+    <ul>
+        {% for detaliu in detalii_accesari %}
+        <li>{{ detaliu }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section>
+    <h2>Parametri</h2>
+    <p>{{ text_parametri }}</p>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "baza.html" %}
+{% load static %}
+{% block title %}Acasă - {{ firma.nume }}{% endblock %}
+
+{% block content %}
+<h1>Magazin vestimentar</h1>
+
+<section id="despre-magazin">
+    <h2>Despre magazin</h2>
+    <img class="imagine" src="{% static 'imagini/haine.png' %}" alt="Haine și accesorii din magazin">
+    <p>Magazinul nostru vestimentar oferă haine și accesorii pentru femei și bărbați:
+    tricouri, cămăși, pantaloni, rochii, geci și încălțăminte, organizate pe categorii
+    și sezoane. Pe site, clienții pot vedea produsele disponibile, le pot filtra după
+    mărime, culoare, preț sau brand, pot adăuga produse în coșul virtual și pot afla
+    informații despre magazin, istoricul lui și datele de contact.</p>
+</section>
+
+<section id="colectii">
+    <h2>Colecții</h2>
+    <p>În fiecare sezon pregătim o colecție nouă. Găsești la noi:</p>
+    <ul>
+        <li>colecția de toamnă-iarnă: geci, pulovere și fulare;</li>
+        <li>colecția de primăvară-vară: tricouri, rochii și pantaloni scurți;</li>
+        <li>colecția de bază: piese simple care se potrivesc cu orice.</li>
+    </ul>
+</section>
+
+<section id="promotii">
+    <h2>Promoții</h2>
+    <p>Luna aceasta, toate produsele din colecția de bază au 20% reducere.
+    La orice comandă de peste 300 de lei, livrarea este gratuită.</p>
+</section>
+
+<section id="program">
+    <h2>Program</h2>
+    <p>Magazinul fizic este deschis: {{ firma.program }}.</p>
+    <p>Comenzile online pot fi plasate oricând.</p>
+</section>
+{% endblock %}
