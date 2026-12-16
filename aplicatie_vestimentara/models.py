@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.conf import settings
+from django.urls import reverse
 from django.contrib.postgres.fields import ArrayField
 
 class Ambalaj(models.Model):
@@ -54,6 +55,8 @@ class Categorie(models.Model):
 
     def __str__(self):
         return f"{self.nume}"
+    def get_absolute_url(self):
+        return reverse('categorie', kwargs={'id': self.id})
 
 
 class Brand(models.Model):
@@ -80,7 +83,8 @@ class Brand(models.Model):
 
     def __str__(self):
         return f"{self.nume} ({self.tara_origine})"
-
+    def get_absolute_url(self):
+        return reverse('brand', kwargs={'id': self.id})
 
 class Colectie(models.Model):
     class Meta:
@@ -106,7 +110,8 @@ class Colectie(models.Model):
 
     def __str__(self):
         return f"{self.nume} ({self.sezon})"
-
+    def get_absolute_url(self):
+        return reverse('colectie', kwargs={'id': self.id})
 
 class Magazin(models.Model):
     class Meta:
@@ -134,7 +139,8 @@ class Magazin(models.Model):
 
     def __str__(self):
         return f"{self.nume}, {self.oras}"
-
+    def get_absolute_url(self):
+        return reverse('magazin', kwargs={'id': self.id})
 
 class Raion(models.Model):
     class Meta:
@@ -155,7 +161,6 @@ class Raion(models.Model):
 
     def __str__(self):
         return f"Raionul {self.nr_raion} - {self.denumire} ({self.magazin.nume})"
-
 
 class Produs(models.Model):
     class Meta:
@@ -211,7 +216,8 @@ class Produs(models.Model):
 
     def __str__(self):
         return f"{self.nume} - {self.pret} lei"
-
+    def get_absolute_url(self):
+        return reverse('produs', kwargs={'id': self.id})
 
 class Eveniment(models.Model):
     class Meta:
@@ -251,7 +257,9 @@ class Eveniment(models.Model):
 
     def __str__(self):
         return f"{self.nume} ({self.data_inceput} - {self.data_sfarsit})"
-
+    def get_absolute_url(self):
+        return reverse('eveniment', kwargs={'id': self.id})
+        
 # Lab 6 - Task
 class Utilizator(AbstractUser):
     class Meta:

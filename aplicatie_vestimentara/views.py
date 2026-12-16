@@ -7,7 +7,7 @@ from django.conf import settings
 from datetime import datetime
 from django.db import DatabaseError
 import logging
-from .models import Ambalaj, Profil
+from .models import Ambalaj, Profil, Produs, Categorie, Brand, Colectie, Magazin, Eveniment
 from .forms import ProdusForm, MARIMI, InregistrareForm, LoginForm, EditareUtilizatorForm, ProfilForm
 # Create your views here.
 
@@ -544,6 +544,124 @@ def raspuns_403(request, titlu="", mesaj_personalizat=""):
 
 def interzis(request):
     return raspuns_403(request, mesaj_personalizat="Aceasta este o pagină de test, la care accesul este mereu interzis.")
+
+
+# Lab 9 - Task 1
+def produs(request, id):
+    inregistreaza_accesare(request)
+    try:
+        p = Produs.objects.get(id=id)
+    except Produs.DoesNotExist:
+        return render(request,"detalii.html",{"titlu":"Produsul nu există"},status=404)
+    return render(request,"detalii.html",
+        {
+            "titlu":p.nume,
+            "detalii":{
+                "Descriere":p.descriere,
+                "Preț":f"{p.pret} lei",
+                "Categorie":p.categorie.nume,
+                "Brand":p.brand.nume,
+                "Gen":p.gen,
+                "Material":p.material,
+                "Culoare":p.culoare,
+                "Mărimi":", ".join(p.marimi_disponibile),
+                "Stoc":p.stoc
+            }
+        }
+    )
+
+
+def categorie(request, id):
+    inregistreaza_accesare(request)
+    try:
+        c = Categorie.objects.get(id=id)
+    except Categorie.DoesNotExist:
+        return render(request,"detalii.html",{"titlu":"Categoria nu există"},status=404)
+    return render(request,"detalii.html",
+        {
+            "titlu":c.nume,
+            "detalii":{
+                "Descriere":c.descriere,
+                "Număr de produse":c.produs_set.count()
+            }
+        }
+    )
+
+
+def brand(request, id):
+    inregistreaza_accesare(request)
+    try:
+        b = Brand.objects.get(id=id)
+    except Brand.DoesNotExist:
+        return render(request,"detalii.html",{"titlu":"Brandul nu există"},status=404)
+    return render(request,"detalii.html",
+        {
+            "titlu":b.nume,
+            "detalii":{
+                "Țara de origine":b.tara_origine,
+                "Anul înființării":b.an_infiintare,
+                "Site web":b.site_web
+            }
+        }
+    )
+
+
+def colectie(request, id):
+    inregistreaza_accesare(request)
+    try:
+        c = Colectie.objects.get(id=id)
+    except Colectie.DoesNotExist:
+        return render(request,"detalii.html",{"titlu":"Colecția nu există"},status=404)
+    return render(request,"detalii.html",
+        {
+            "titlu":c.nume,
+            "detalii":{
+                "Sezon":c.sezon,
+                "Data lansării":c.data_lansare,
+                "Ediție limitată":"Da" if c.editie_limitata else "Nu"
+            }
+        }
+    )
+
+
+def magazin(request, id):
+    inregistreaza_accesare(request)
+    try:
+        m = Magazin.objects.get(id=id)
+    except Magazin.DoesNotExist:
+        return render(request,"detalii.html",{"titlu":"Magazinul nu există"},status=404)
+    return render(request,"detalii.html",
+        {
+            "titlu":m.nume,
+            "detalii":{
+                "Adresa":m.adresa,
+                "Oraș":m.oras,
+                "Telefon":m.telefon,
+                "Data deschiderii":m.data_deschidere,
+                "Suprafața":f"{m.suprafata_mp} mp"
+            }
+        }
+    )
+
+
+def eveniment(request, id):
+    inregistreaza_accesare(request)
+    try:
+        e = Eveniment.objects.get(id=id)
+    except Eveniment.DoesNotExist:
+        return render(request,"detalii.html",{"titlu":"Evenimentul nu există"},status=404)
+    return render(request,"detalii.html",
+        {
+            "titlu":e.nume,
+            "detalii":{
+                "Tip":e.tip,
+                "Perioada":f"{e.data_inceput} - {e.data_sfarsit}",
+                "Reducere":f"{e.reducere_procent}%",
+                "Online":"Da" if e.online else "Nu",
+                "Magazin":e.magazin.nume if e.magazin else "-"
+            }
+        }
+    )
 
 
 def exemplu_template(request):

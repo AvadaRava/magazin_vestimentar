@@ -1,0 +1,13 @@
+{% extends "baza.html" %}
+{% block title %}{{ titlu }}{% endblock %}
+
+{% block content %}
+<h1>{{ titlu }}</h1>
+{% if detalii %}
+    <table>
+        {% for camp, valoare in detalii.items %}
+            <tr><th>{{ camp }}</th><td>{{ valoare }}</td></tr>
+        {% endfor %}
+    </table>
+{% endif %}
+{% endblock %}
