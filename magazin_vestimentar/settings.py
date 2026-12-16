@@ -151,3 +151,6 @@ DATE_FIRMA = {
 # Lab 5 - Task 1
 from django.contrib.messages import constants as message_constants
 MESSAGE_LEVEL = message_constants.DEBUG
+
+# Lab 6 - Task
+AUTH_USER_MODEL = 'aplicatie_vestimentara.Utilizator'

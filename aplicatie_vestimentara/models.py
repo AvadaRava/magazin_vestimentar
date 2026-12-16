@@ -1,4 +1,6 @@
 from django.db import models
+from django.contrib.auth.models import AbstractUser
+from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 
 class Ambalaj(models.Model):
@@ -249,3 +251,166 @@ class Eveniment(models.Model):
 
     def __str__(self):
         return f"{self.nume} ({self.data_inceput} - {self.data_sfarsit})"
+
+# Lab 6 - Task
+class Utilizator(AbstractUser):
+    class Meta:
+        verbose_name_plural = "Utilizatori"
+
+    telefon = models.CharField(max_length=20)
+    tara = models.CharField(max_length=50)
+    judet = models.CharField(max_length=50)
+    oras = models.CharField(max_length=50)
+    strada = models.CharField(max_length=100)
+
+    def __str__(self):
+        return f"{self.username}"
+
+
+class Profil(models.Model):
+    class Meta:
+        verbose_name_plural = "Profiluri"
+
+    class Gen(models.TextChoices):
+        FEMININ = "feminin", "Feminin"
+        MASCULIN = "masculin", "Masculin"
+        ALTUL = "altul", "Altul"
+
+    utilizator = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    gen = models.CharField(max_length=20, choices=Gen.choices, null=True, blank=True)
+    data_nasterii = models.DateField(null=True, blank=True)
+    poza_profil = models.CharField(max_length=200, null=True, blank=True)
+    newsletter = models.BooleanField(default=False)
+    descriere = models.TextField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Profilul lui {self.utilizator.username}"
+
+
+class Voucher(models.Model):
+    class Meta:
+        verbose_name_plural = "Vouchere"
+
+    utilizator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    cod = models.CharField(max_length=20, unique=True)
+    procent_reducere = models.FloatField()
+    valoare_minima = models.FloatField()
+    data_expirare = models.DateField()
+
+    def __str__(self):
+        return f"{self.cod} ({self.procent_reducere}%)"
+
+
+class Comanda(models.Model):
+    class Meta:
+        verbose_name_plural = "Comenzi"
+
+    class Status(models.TextChoices):
+        IN_ASTEPTARE = "in_asteptare", "În așteptare"
+        EXPEDIATA = "expediata", "Expediată"
+        LIVRATA = "livrata", "Livrată"
+        ANULATA = "anulata", "Anulată"
+
+    class MetodaPlata(models.TextChoices):
+        CARD = "card", "Card"
+        RAMBURS = "ramburs", "Ramburs"
+        TRANSFER = "transfer", "Transfer bancar"
+
+    utilizator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    voucher = models.ForeignKey(Voucher, on_delete=models.SET_NULL, null=True, blank=True)
+    produse = models.ManyToManyField(Produs, through='ComandaProdus')
+    data_comanda = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.IN_ASTEPTARE)
+    livrare_curier = models.BooleanField(default=True)
+    adresa_livrare = models.CharField(max_length=200)
+    metoda_plata = models.CharField(max_length=20, choices=MetodaPlata.choices)
+    observatii = models.TextField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Comanda {self.id} - {self.utilizator.username}"
+
+
+class ComandaProdus(models.Model):
+    class Meta:
+        verbose_name_plural = "Produse din comenzi"
+
+    comanda = models.ForeignKey(Comanda, on_delete=models.CASCADE)
+    produs = models.ForeignKey(Produs, on_delete=models.PROTECT)
+    cantitate = models.PositiveIntegerField(default=1)
+    pret_unitar = models.FloatField()
+
+    def __str__(self):
+        return f"{self.cantitate} x {self.produs.nume} (comanda {self.comanda.id})"
+
+
+class Departament(models.Model):
+    class Meta:
+        verbose_name_plural = "Departamente"
+
+    nume = models.CharField(max_length=100)
+    email = models.EmailField()
+    descriere = models.TextField(null=True, blank=True)
+    sef = models.ForeignKey('Angajat', on_delete=models.SET_NULL, null=True, blank=True, related_name='departamente_conduse')
+
+    def __str__(self):
+        return f"{self.nume}"
+
+
+class Angajat(models.Model):
+    class Meta:
+        verbose_name_plural = "Angajați"
+
+    class TipContract(models.TextChoices):
+        NEDETERMINAT = "nedeterminat", "Perioadă nedeterminată"
+        DETERMINAT = "determinat", "Perioadă determinată"
+        PART_TIME = "part_time", "Part-time"
+
+    utilizator = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    departament = models.ForeignKey(Departament, on_delete=models.PROTECT)
+    functie = models.CharField(max_length=100)
+    salariu = models.FloatField()
+    data_angajarii = models.DateField()
+    tip_contract = models.CharField(max_length=20, choices=TipContract.choices)
+
+    def __str__(self):
+        return f"{self.utilizator.username} - {self.functie}"
+
+
+class Intrebare(models.Model):
+    class Meta:
+        verbose_name_plural = "Întrebări"
+
+    utilizator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    produs = models.ForeignKey(Produs, on_delete=models.CASCADE)
+    text = models.TextField()
+    data_intrebare = models.DateField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Întrebare despre {self.produs.nume}"
+
+
+class Raspuns(models.Model):
+    class Meta:
+        verbose_name_plural = "Răspunsuri"
+
+    intrebare = models.ForeignKey(Intrebare, on_delete=models.CASCADE)
+    utilizator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    text = models.TextField()
+    data_raspuns = models.DateField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Răspuns de la {self.utilizator.username}"
+
+
+class Review(models.Model):
+    class Meta:
+        verbose_name_plural = "Review-uri"
+
+    utilizator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    produs = models.ForeignKey(Produs, on_delete=models.CASCADE)
+    rating = models.PositiveIntegerField()
+    comentariu = models.TextField()
+    data_review = models.DateField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.produs.nume} - {self.rating} stele"
