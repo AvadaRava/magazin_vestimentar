@@ -109,8 +109,58 @@ th{
     background-color: #f0dccd;
 }
 
+.errorlist{
+    color: #b3261e;
+}
+
 .eroare{
     color: red;
+    font-weight: bold;
+}
+
+.messages{
+    list-style-type: none;
+    padding: 0;
+}
+
+.messages li{
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border-left: 8px solid;
+}
+
+.messages .debug{
+    font-family: monospace;
+    color: #555555;
+    background-color: #eeeeee;
+    border-color: #999999;
+}
+
+.messages .info{
+    color: #1f4e79;
+    background-color: #e3eef9;
+    border-color: #3a7bc8;
+}
+
+.messages .success{
+    color: #2e6b2e;
+    background-color: #e4f4e1;
+    border-color: #4c9a4c;
+    font-weight: bold;
+}
+
+.messages .warning{
+    color: #7a5a00;
+    background-color: #fff4cc;
+    border-color: #e0a800;
+    font-style: italic;
+}
+
+.messages .error{
+    color: white;
+    background-color: #b3261e;
+    border-color: #6e0f0a;
     font-weight: bold;
 }
 

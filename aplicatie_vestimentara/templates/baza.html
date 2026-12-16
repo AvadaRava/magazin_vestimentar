@@ -26,6 +26,7 @@
                             <li><a href='{% url "produse" %}'>Toate produsele</a></li>
                             <li><a href='{% url "ghid_marimi" %}'>Ghid mărimi</a></li>
                             <li><a href='{% url "noutati" %}'>Noutăți</a></li>
+                            <li><a href='{% url "adauga_produs" %}'>Adaugă produs</a></li>
                         </ul>
                     </li>
                     {% url "despre" as despre%}
@@ -49,6 +50,13 @@
             </nav>
         </header>
         <main>
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li class="{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
             {% block content %}{% endblock %}
         </main>
         <footer>

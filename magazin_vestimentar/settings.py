@@ -147,3 +147,7 @@ DATE_FIRMA = {
     'email': 'contact@magazinvestimentar.ro',
     'program': 'Luni-Sâmbătă, 10:00-20:00',
 }
+
+# Lab 5 - Task 1
+from django.contrib.messages import constants as message_constants
+MESSAGE_LEVEL = message_constants.DEBUG
