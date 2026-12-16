@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    :root {
+        --primary: #b5653b;
+        --secondary: #2f2a26;
+        --primary-fg: #ffffff;
+        --body-bg: #f6f1ea;
+        --breadcrumbs-bg: #7a4a2e;
+        --selected-row: #f0dccd;
+    }
+    #nav-sidebar {
+        background-color: #efe6da;
+    }
+    #site-name img {
+        height: 40px;
+        vertical-align: middle;
+        margin-right: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <img src="{% static 'imagini/logo.png' %}" alt="Sigla magazinului">{{ site_header }}
+    </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
