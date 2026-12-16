@@ -84,7 +84,7 @@ DATABASES = {
                 'options': '-c search_path=django'
         },
         'NAME': 'magazin_vestimentar',
-        'USER': 'rares',
+        'USER': 'useradminvscode1',
         'PASSWORD': 'puchinita',
         'HOST': 'localhost',
         'PORT': '5432',
