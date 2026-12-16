@@ -39,6 +39,13 @@
                     </li>
                     <li><a href='{% url "contact" %}'>Contact</a></li>
                     <li><a href='{% url "cos_virtual" %}'>Coș virtual</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href='{% url "profil" %}'>Profil</a></li>
+                        <li><a href='{% url "logout" %}'>Logout ({{ user.username }})</a></li>
+                    {% else %}
+                        <li><a href='{% url "inregistrare" %}'>Înregistrare</a></li>
+                        <li><a href='{% url "login" %}'>Login</a></li>
+                    {% endif %}
                     <li><a href='{% url "info" %}'>Server</a>
                         <ul class="submeniu">
                             <li><a href='{% url "info" %}'>Informații server</a></li>

@@ -1,0 +1,29 @@
+{% extends "baza.html" %}
+{% block title %}Profilul meu{% endblock %}
+
+{% block content %}
+<h1>Profilul meu</h1>
+
+<h2>Datele contului</h2>
+<table>
+    {% for camp, valoare in date_utilizator.items %}
+        <tr><th>{{ camp }}</th><td>{{ valoare }}</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Profil</h2>
+{% if date_profil %}
+    <table>
+        {% for camp, valoare in date_profil.items %}
+            <tr><th>{{ camp }}</th><td>{{ valoare }}</td></tr>
+        {% endfor %}
+    </table>
+{% else %}
+    <p>Nu ți-ai completat încă profilul.</p>
+{% endif %}
+
+<p>
+    <a href='{% url "editeaza_profil" %}'>Modifică datele</a> |
+    <a href='{% url "schimba_parola" %}'>Schimbă parola</a>
+</p>
+{% endblock %}

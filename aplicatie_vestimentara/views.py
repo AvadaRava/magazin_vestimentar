@@ -1,9 +1,11 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
 from django.http import HttpResponse
 from datetime import datetime
-from .models import Ambalaj
-from .forms import ProdusForm, MARIMI
+from .models import Ambalaj, Profil
+from .forms import ProdusForm, MARIMI, InregistrareForm, LoginForm, EditareUtilizatorForm, ProfilForm
 # Create your views here.
 
 
@@ -367,6 +369,138 @@ def adauga_produs(request):
         form = ProdusForm()
         messages.info(request, "Prețul de vânzare se calculează automat din prețul de achiziție și adaos.")
     return render(request,"adauga_produs.html",{"form":form})
+
+
+# Lab 6 - Task
+def inregistrare(request):
+    if request.method == 'POST':
+        form = InregistrareForm(request.POST)
+        if form.is_valid():
+            utilizator = form.save()
+            date = form.cleaned_data
+            if date['gen'] or date['data_nasterii'] or date['poza_profil'] or date['newsletter'] or date['descriere']:
+                Profil.objects.create(
+                    utilizator=utilizator,
+                    gen=date['gen'] or None,
+                    data_nasterii=date['data_nasterii'],
+                    poza_profil=date['poza_profil'] or None,
+                    newsletter=date['newsletter'],
+                    descriere=date['descriere'] or None
+                )
+            messages.success(request, f"Contul {utilizator.username} a fost creat. Acum te poți loga.")
+            return redirect('login')
+    else:
+        form = InregistrareForm()
+    return render(request,"inregistrare.html",{"form":form})
+
+
+def login_view(request):
+    if request.method == 'POST':
+        form = LoginForm(data=request.POST, request=request)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            if not form.cleaned_data.get('ramane_logat'):
+                request.session.set_expiry(0)
+            else:
+                request.session.set_expiry(24*60*60)
+            salveaza_date_in_sesiune(request)
+            messages.success(request, f"Bine ai venit, {user.username}!")
+            return redirect('profil')
+    else:
+        form = LoginForm()
+    return render(request,"login.html",{"form":form})
+
+
+def logout_view(request):
+    logout(request)
+    messages.info(request, "Te-ai delogat.")
+    return redirect('index')
+
+
+def salveaza_date_in_sesiune(request):
+    u = request.user
+    request.session['date_utilizator'] = {
+        "Username": u.username,
+        "Prenume": u.first_name,
+        "Nume": u.last_name,
+        "E-mail": u.email,
+        "Telefon": u.telefon,
+        "Țara": u.tara,
+        "Județ": u.judet,
+        "Oraș": u.oras,
+        "Stradă": u.strada,
+    }
+    profil = Profil.objects.filter(utilizator=u).first()
+    if profil:
+        request.session['date_profil'] = {
+            "Gen": profil.gen or "",
+            "Data nașterii": str(profil.data_nasterii or ""),
+            "Poză de profil": profil.poza_profil or "",
+            "Newsletter": "Da" if profil.newsletter else "Nu",
+            "Despre mine": profil.descriere or "",
+        }
+    else:
+        request.session['date_profil'] = None
+
+
+def profil(request):
+    if not request.user.is_authenticated:
+        messages.warning(request, "Trebuie să fii logat ca să îți vezi profilul.")
+        return redirect('login')
+    if 'date_utilizator' not in request.session:
+        salveaza_date_in_sesiune(request)
+    return render(request,"profil.html",
+        {
+            "date_utilizator":request.session['date_utilizator'],
+            "date_profil":request.session['date_profil']
+        }
+    )
+
+
+def schimba_parola(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+    if request.method == 'POST':
+        form = PasswordChangeForm(user=request.user, data=request.POST)
+        if form.is_valid():
+            form.save()
+            update_session_auth_hash(request, request.user)
+            messages.success(request, 'Parola a fost actualizată.')
+            return redirect('profil')
+        else:
+            messages.error(request, 'Există erori în formular.')
+    else:
+        form = PasswordChangeForm(user=request.user)
+    return render(request,"schimba_parola.html",{"form":form})
+
+
+def editeaza_profil(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+    profil = Profil.objects.filter(utilizator=request.user).first()
+    if request.method == 'POST':
+        form_utilizator = EditareUtilizatorForm(request.POST, instance=request.user)
+        form_profil = ProfilForm(request.POST, instance=profil)
+        if form_utilizator.is_valid() and form_profil.is_valid():
+            form_utilizator.save()
+            date = form_profil.cleaned_data
+            if profil or date['gen'] or date['data_nasterii'] or date['poza_profil'] or date['newsletter'] or date['descriere']:
+                profil_nou = form_profil.save(commit=False)
+                profil_nou.utilizator = request.user
+                profil_nou.save()
+            salveaza_date_in_sesiune(request)
+            messages.success(request, "Datele au fost actualizate.")
+            return redirect('profil')
+    else:
+        form_utilizator = EditareUtilizatorForm(instance=request.user)
+        form_profil = ProfilForm(instance=profil)
+    return render(request,"editeaza_profil.html",
+        {
+            "form_utilizator":form_utilizator,
+            "form_profil":form_profil
+        }
+    )
 
 
 def exemplu_template(request):

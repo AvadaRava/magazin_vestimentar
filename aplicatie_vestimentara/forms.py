@@ -1,6 +1,7 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.core.exceptions import ValidationError
-from .models import Produs
+from .models import Produs, Utilizator, Profil
 
 MARIMI = ["XS", "S", "M", "L", "XL", "XXL"]
 
@@ -124,3 +125,65 @@ class ProdusForm(forms.ModelForm):
         if marime_minima and marime_maxima and MARIMI.index(marime_minima) > MARIMI.index(marime_maxima):
             raise forms.ValidationError("Cea mai mică mărime nu poate fi mai mare decât cea mai mare mărime.")
         return cleaned_data
+
+
+# Lab 6 - Task
+class InregistrareForm(UserCreationForm):
+    email = forms.EmailField(required=True, label="E-mail")
+    gen = forms.ChoiceField(choices=[('', '---------')] + Profil.Gen.choices, required=False, label="Gen")
+    data_nasterii = forms.DateField(required=False, label="Data nașterii", widget=forms.DateInput(attrs={'type': 'date'}))
+    poza_profil = forms.CharField(max_length=200, required=False, label="Poză de profil (link)")
+    newsletter = forms.BooleanField(required=False, label="Vreau să primesc newsletter")
+    descriere = forms.CharField(widget=forms.Textarea, required=False, label="Despre mine")
+
+    class Meta:
+        model = Utilizator
+        fields = ("username", "first_name", "last_name", "email", "telefon", "tara", "judet", "oras", "strada", "password1", "password2")
+
+    def clean_telefon(self):
+        telefon = self.cleaned_data.get('telefon')
+        if not telefon.isdigit() or len(telefon) != 10 or not telefon.startswith('07'):
+            raise forms.ValidationError("Telefonul trebuie să aibă 10 cifre și să înceapă cu 07.")
+        return telefon
+
+    def clean_tara(self):
+        tara = self.cleaned_data.get('tara')
+        if not tara.replace(" ", "").isalpha():
+            raise forms.ValidationError("Țara poate conține doar litere și spații.")
+        if not tara[0].isupper():
+            raise forms.ValidationError("Numele țării trebuie să înceapă cu literă mare.")
+        return tara
+
+    def clean_judet(self):
+        judet = self.cleaned_data.get('judet')
+        if not judet.replace(" ", "").replace("-", "").isalpha():
+            raise forms.ValidationError("Județul poate conține doar litere, spații și cratimă.")
+        return judet
+
+
+class LoginForm(AuthenticationForm):
+    ramane_logat = forms.BooleanField(
+        required=False,
+        initial=False,
+        label='Ține-mă minte o zi'
+    )
+
+    error_messages = {
+        'invalid_login': "Username sau parolă greșită.",
+        'inactive': "Acest cont este inactiv.",
+    }
+
+
+class EditareUtilizatorForm(forms.ModelForm):
+    class Meta:
+        model = Utilizator
+        fields = ["first_name", "last_name", "email", "telefon", "tara", "judet", "oras", "strada"]
+
+
+class ProfilForm(forms.ModelForm):
+    class Meta:
+        model = Profil
+        fields = ["gen", "data_nasterii", "poza_profil", "newsletter", "descriere"]
+        widgets = {
+            'data_nasterii': forms.DateInput(attrs={'type': 'date'})
+        }
