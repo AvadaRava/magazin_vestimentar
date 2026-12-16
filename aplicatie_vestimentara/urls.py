@@ -14,6 +14,7 @@ urlpatterns = [
     path('ghid_marimi', views.ghid_marimi, name="ghid_marimi"),
     path('noutati', views.noutati, name="noutati"),
     path('ambalaje', views.ambalaje, name="ambalaje"),
+    path('adauga_produs', views.adauga_produs, name="adauga_produs"),
     path('exemplu_template', views.exemplu_template, name="exemplu_template"),
     path('exemplu_template2', views.exemplu_template2, name="exemplu_template2"),
-]
+]

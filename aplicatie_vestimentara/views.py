@@ -1,7 +1,9 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib import messages
 from django.http import HttpResponse
 from datetime import datetime
 from .models import Ambalaj
+from .forms import ProdusForm, MARIMI
 # Create your views here.
 
 
@@ -75,7 +77,7 @@ PROPRIETATI_ACCESARE = ["id", "ip_client", "url", "parametri", "data"]
 
 # Lab 2 - Task 1.5
 PAGINI_SITE = ["/", "/info", "/log", "/istoric", "/despre",
-               "/produse", "/contact", "/cos_virtual", "/ghid_marimi", "/noutati", "/ambalaje"]
+               "/produse", "/contact", "/cos_virtual", "/ghid_marimi", "/noutati", "/ambalaje", "/adauga_produs"]
 
 # Lab 1 - cerinta 4
 accesari = []
@@ -93,6 +95,8 @@ def inregistreaza_accesare(request):
 # Lab 1 - cerinta 2
 def index(request):
     inregistreaza_accesare(request)
+    # Lab 5 - Task 1
+    messages.info(request, "Bine ai venit! Vezi mai jos colecțiile și promoțiile din luna aceasta.")
     return render(request,"index.html")
 
 
@@ -209,6 +213,11 @@ def log(request):
     else:
         text_parametri = "Pagina nu a primit niciun parametru."
 
+    # Lab 5 - Task 1
+    messages.debug(request, f"Parametri primiți de /log: {request.GET.dict()}")
+    if eroare:
+        messages.error(request, "Cererea conține parametri greșiți. Vezi detaliile din pagină.")
+
     return render(request,"log.html",
         {
             "coloane":coloane,
@@ -315,11 +324,15 @@ def ambalaje(request):
             mesaje.append(f"Nu ai permisiunea {descriere}.")
 
     if not are_vreo_permisiune:
+        # Lab 5 - Task 1
+        messages.warning(request, "Nu ai nicio permisiune pentru ambalaje. Cere acces unui administrator.")
         return render(request,"ambalaje.html",{"mesaje":mesaje},status=403)
 
     lista_ambalaje = []
     if request.user.has_perm('aplicatie_vestimentara.vizualizeaza_ambalaje'):
         lista_ambalaje = Ambalaj.objects.all()
+        # Lab 5 - Task 1
+        messages.success(request, f"Lista de ambalaje a fost încărcată ({len(lista_ambalaje)} ambalaje).")
 
     return render(request,"ambalaje.html",
         {
@@ -327,6 +340,33 @@ def ambalaje(request):
             "ambalaje":lista_ambalaje
         }
     )
+
+
+# Lab 5 - Task 4
+def adauga_produs(request):
+    inregistreaza_accesare(request)
+    if request.method == 'POST':
+        form = ProdusForm(request.POST)
+        if form.is_valid():
+            produs = form.save(commit=False)
+            pret_achizitie = form.cleaned_data['pret_achizitie']
+            adaos_procent = form.cleaned_data['adaos_procent']
+            produs.pret = round(pret_achizitie * (1 + adaos_procent / 100), 2)
+            inceput = MARIMI.index(form.cleaned_data['marime_minima'])
+            sfarsit = MARIMI.index(form.cleaned_data['marime_maxima'])
+            produs.marimi_disponibile = MARIMI[inceput:sfarsit + 1]
+            produs.save()
+            messages.success(request, f"Produsul {produs.nume} a fost adăugat cu prețul de {produs.pret} lei.")
+            messages.debug(request, f"Preț calculat: {pret_achizitie} lei + {adaos_procent}% = {produs.pret} lei; mărimi: {', '.join(produs.marimi_disponibile)}")
+            if produs.stoc < 5:
+                messages.warning(request, f"Produsul {produs.nume} are doar {produs.stoc} bucăți în stoc.")
+            return redirect('adauga_produs')
+        else:
+            messages.error(request, "Produsul nu a fost adăugat. Corectează erorile din formular.")
+    else:
+        form = ProdusForm()
+        messages.info(request, "Prețul de vânzare se calculează automat din prețul de achiziție și adaos.")
+    return render(request,"adauga_produs.html",{"form":form})
 
 
 def exemplu_template(request):
@@ -346,4 +386,4 @@ def exemplu_template2(request):
 # def index(request):
 #     a=Accesare("")
 #     return HttpResponse(f"""<html><body><h1>Titlu</h1>
-#                         <p>{a.id}</p></body></html>""")
+#                         <p>{a.id}</p></body></html>""")

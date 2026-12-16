@@ -1,0 +1,11 @@
+{% extends "baza.html" %}
+{% block title %}Adaugă produs{% endblock %}
+
+{% block content %}
+<h1>Adaugă produs</h1>
+<form method="post" action="{% url 'adauga_produs' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Adaugă produs</button>
+</form>
+{% endblock %}
