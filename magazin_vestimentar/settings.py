@@ -154,3 +154,95 @@ MESSAGE_LEVEL = message_constants.DEBUG
 
 # Lab 6 - Task
 AUTH_USER_MODEL = 'aplicatie_vestimentara.Utilizator'
+
+# Lab 7 - Task 4
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {funcName} {lineno} {process:d} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    'filters': {
+        'doar_debug': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelname == 'DEBUG',
+        },
+        'doar_info': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelname == 'INFO',
+        },
+        'doar_warning': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelname == 'WARNING',
+        },
+        'doar_error': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelname == 'ERROR',
+        },
+        'doar_critical': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelname == 'CRITICAL',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'WARNING',
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+        },
+        'fisier_debug': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': 'debug.log',
+            'formatter': 'verbose',
+            'filters': ['doar_debug'],
+            'encoding': 'utf-8',
+        },
+        'fisier_info': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': 'info.log',
+            'formatter': 'verbose',
+            'filters': ['doar_info'],
+            'encoding': 'utf-8',
+        },
+        'fisier_warning': {
+            'level': 'WARNING',
+            'class': 'logging.FileHandler',
+            'filename': 'warning.log',
+            'formatter': 'verbose',
+            'filters': ['doar_warning'],
+            'encoding': 'utf-8',
+        },
+        'fisier_error': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': 'error.log',
+            'formatter': 'verbose',
+            'filters': ['doar_error'],
+            'encoding': 'utf-8',
+        },
+        'fisier_critical': {
+            'level': 'CRITICAL',
+            'class': 'logging.FileHandler',
+            'filename': 'critical.log',
+            'formatter': 'verbose',
+            'filters': ['doar_critical'],
+            'encoding': 'utf-8',
+        },
+    },
+    'loggers': {
+        'aplicatie_vestimentara': {
+            'handlers': ['console', 'fisier_debug', 'fisier_info', 'fisier_warning', 'fisier_error', 'fisier_critical'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+    },
+}

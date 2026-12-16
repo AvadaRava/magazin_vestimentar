@@ -4,9 +4,14 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.http import HttpResponse
 from datetime import datetime
+from django.db import DatabaseError
+import logging
 from .models import Ambalaj, Profil
 from .forms import ProdusForm, MARIMI, InregistrareForm, LoginForm, EditareUtilizatorForm, ProfilForm
 # Create your views here.
+
+# Lab 7 - Task 4
+logger = logging.getLogger('aplicatie_vestimentara')
 
 
 # Lab 1 - cerinta 3
@@ -89,6 +94,7 @@ accesari = []
 def inregistreaza_accesare(request):
     a = Accesare(request.ip, request.GET.dict(), request.build_absolute_uri())
     accesari.append(a)
+    logger.debug(f"Accesare nouă: id {a.id}, pagina {a.pagina()}, ip {a.ip_client}")
     print(a)
     print()
     return a
@@ -219,6 +225,7 @@ def log(request):
     messages.debug(request, f"Parametri primiți de /log: {request.GET.dict()}")
     if eroare:
         messages.error(request, "Cererea conține parametri greșiți. Vezi detaliile din pagină.")
+        logger.error(f"Cerere /log cu parametri greșiți: {eroare}")
 
     return render(request,"log.html",
         {
@@ -258,6 +265,8 @@ def accesare(request, id):
         if a.id == id:
             gasita = a
     linii = []
+    if gasita is None:
+        logger.error(f"S-a cerut accesarea cu id-ul {id}, care nu există.")
     if gasita is not None:
         linii = str(gasita).split("\n")
         linii.append(f"parametri: {gasita.parametri}")
@@ -328,6 +337,7 @@ def ambalaje(request):
     if not are_vreo_permisiune:
         # Lab 5 - Task 1
         messages.warning(request, "Nu ai nicio permisiune pentru ambalaje. Cere acces unui administrator.")
+        logger.warning(f"Acces refuzat la /ambalaje pentru utilizatorul {request.user}")
         return render(request,"ambalaje.html",{"mesaje":mesaje},status=403)
 
     lista_ambalaje = []
@@ -357,7 +367,13 @@ def adauga_produs(request):
             inceput = MARIMI.index(form.cleaned_data['marime_minima'])
             sfarsit = MARIMI.index(form.cleaned_data['marime_maxima'])
             produs.marimi_disponibile = MARIMI[inceput:sfarsit + 1]
-            produs.save()
+            logger.debug(f"Preț calculat pentru {produs.nume}: {produs.pret} lei")
+            try:
+                produs.save()
+            except DatabaseError as e:
+                logger.critical(f"Produsul {produs.nume} nu a putut fi salvat în baza de date: {e}")
+                messages.error(request, "Produsul nu a putut fi salvat. Încearcă mai târziu.")
+                return redirect('adauga_produs')
             messages.success(request, f"Produsul {produs.nume} a fost adăugat cu prețul de {produs.pret} lei.")
             messages.debug(request, f"Preț calculat: {pret_achizitie} lei + {adaos_procent}% = {produs.pret} lei; mărimi: {', '.join(produs.marimi_disponibile)}")
             if produs.stoc < 5:
@@ -376,7 +392,13 @@ def inregistrare(request):
     if request.method == 'POST':
         form = InregistrareForm(request.POST)
         if form.is_valid():
-            utilizator = form.save()
+            try:
+                utilizator = form.save()
+            except DatabaseError as e:
+                logger.critical(f"Contul nu a putut fi salvat în baza de date: {e}")
+                messages.error(request, "Contul nu a putut fi creat. Încearcă mai târziu.")
+                return redirect('inregistrare')
+            logger.info(f"Cont nou creat: {utilizator.username}")
             date = form.cleaned_data
             if date['gen'] or date['data_nasterii'] or date['poza_profil'] or date['newsletter'] or date['descriere']:
                 Profil.objects.create(
@@ -406,7 +428,10 @@ def login_view(request):
                 request.session.set_expiry(24*60*60)
             salveaza_date_in_sesiune(request)
             messages.success(request, f"Bine ai venit, {user.username}!")
+            logger.info(f"Utilizatorul {user.username} s-a logat.")
             return redirect('profil')
+        else:
+            logger.warning(f"Logare eșuată pentru username-ul {request.POST.get('username')}")
     else:
         form = LoginForm()
     return render(request,"login.html",{"form":form})
