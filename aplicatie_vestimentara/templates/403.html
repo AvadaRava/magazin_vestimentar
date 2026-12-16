@@ -1,0 +1,20 @@
+{% extends "baza.html" %}
+{% block title %}Eroare 403{% endblock %}
+
+{% block content %}
+<h1>{{ titlu|default:"Eroare 403" }}</h1>
+
+{% if user.is_authenticated %}
+    <p>Salut {{ user.username }}</p>
+{% else %}
+    <p>Salut preastimate anonim</p>
+{% endif %}
+
+<p>Nu ai permisiunea de a accesa această resursă.</p>
+<p>{{ mesaj_personalizat }}</p>
+
+<p>Ai ajuns pe o pagină interzisă de {{ nr_403 }} ori în această sesiune.</p>
+{% if nr_403 > n_max_403 %}
+    <p class="eroare">Atenție! Ai încercat de prea multe ori să accesezi pagini interzise.</p>
+{% endif %}
+{% endblock %}

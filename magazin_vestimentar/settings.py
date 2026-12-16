@@ -246,3 +246,6 @@ LOGGING = {
         },
     },
 }
+
+# Lab 8 - Task 1
+N_MAX_403 = 5

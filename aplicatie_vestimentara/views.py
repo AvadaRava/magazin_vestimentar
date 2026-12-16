@@ -2,7 +2,8 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseForbidden
+from django.conf import settings
 from datetime import datetime
 from django.db import DatabaseError
 import logging
@@ -526,6 +527,23 @@ def editeaza_profil(request):
             "form_profil":form_profil
         }
     )
+
+
+# Lab 8 - Task 1
+def raspuns_403(request, titlu="", mesaj_personalizat=""):
+    request.session['nr_403'] = request.session.get('nr_403', 0) + 1
+    return HttpResponseForbidden(render(request,"403.html",
+        {
+            "titlu":titlu,
+            "mesaj_personalizat":mesaj_personalizat,
+            "nr_403":request.session['nr_403'],
+            "n_max_403":settings.N_MAX_403
+        }
+    ))
+
+
+def interzis(request):
+    return raspuns_403(request, mesaj_personalizat="Aceasta este o pagină de test, la care accesul este mereu interzis.")
 
 
 def exemplu_template(request):

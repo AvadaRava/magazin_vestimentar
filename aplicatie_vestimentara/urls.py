@@ -21,6 +21,7 @@ urlpatterns = [
     path('profil', views.profil, name="profil"),
     path('schimba_parola', views.schimba_parola, name="schimba_parola"),
     path('editeaza_profil', views.editeaza_profil, name="editeaza_profil"),
+    path('interzis', views.interzis, name="interzis"),
     path('exemplu_template', views.exemplu_template, name="exemplu_template"),
     path('exemplu_template2', views.exemplu_template2, name="exemplu_template2"),
 ]
